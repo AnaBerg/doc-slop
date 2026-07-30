@@ -1,0 +1,20 @@
+{
+  "name": "doc-slop",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Share HTML plans via link. No auth, no JavaScript in the rendered output.",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^4.20250204.0",
+    "typescript": "^5.7.3",
+    "wrangler": "^3.107.0"
+  },
+  "allowScripts": {
+    "esbuild@0.17.19": true,
+    "workerd@1.20250718.0": true
+  }
+}

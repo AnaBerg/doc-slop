@@ -1,0 +1,4 @@
+{
+  "_comment": "Update baseUrl to your deployed doc-slop Worker URL after running `npx wrangler deploy`. The DOC_SLOP_BASE_URL environment variable takes precedence over this value.",
+  "baseUrl": "http://localhost:8787"
+}
