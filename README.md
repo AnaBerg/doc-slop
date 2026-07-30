@@ -78,16 +78,29 @@ need a Cloudflare account or the real namespace id to develop or test.
 
 ## Deploy
 
-```bash
-# 1. Authenticate
-npx wrangler login
+Deploys run automatically via GitHub Actions when a GitHub release is
+published (see `.github/workflows/deploy.yml`).
 
-# 2. Create the KV namespace
+Setup, once per repo:
+
+```bash
+# 1. Create the KV namespace
 npx wrangler kv namespace create PLANS
 
-# 3. Paste the printed id into wrangler.jsonc, replacing "<KV_NAMESPACE_ID>"
+# 2. Paste the printed id into wrangler.jsonc, replacing "<KV_NAMESPACE_ID>"
+```
 
-# 4. Deploy
+`wrangler.jsonc` ships with the `<KV_NAMESPACE_ID>` placeholder; deploys fail
+until it is replaced with a real namespace id.
+
+Then add the `CLOUDFLARE_API_TOKEN` repository secret — a Cloudflare API
+token created from the "Edit Cloudflare Workers" template. From then on,
+publishing a GitHub release triggers the deploy.
+
+You can still deploy manually if needed:
+
+```bash
+npx wrangler login
 npx wrangler deploy
 ```
 
