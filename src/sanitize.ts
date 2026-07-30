@@ -41,6 +41,11 @@ const DROP_WITH_CONTENT = [
   'template',
   'slot',
   'portal',
+  // Raw-text containers: HTMLRewriter hands us their contents as unparsed text,
+  // so markup inside them would survive untouched. Nothing of value is lost.
+  'noscript',
+  'noembed',
+  'noframes',
 ];
 
 /**
@@ -72,13 +77,53 @@ const URL_ATTRIBUTES = new Set([
 /** Schemes allowed in URL attributes. Relative URLs and fragments are fine too. */
 const ALLOWED_SCHEMES = new Set(['http', 'https', 'mailto', 'tel']);
 
+/** Named character references that can appear inside a URL scheme. */
+const NAMED_ENTITIES: Record<string, string> = {
+  amp: '&',
+  colon: ':',
+  tab: '\t',
+  newline: '\n',
+  lt: '<',
+  gt: '>',
+  quot: '"',
+  apos: "'",
+  sol: '/',
+  nbsp: ' ',
+};
+
+/**
+ * Decodes HTML character references, in a single pass like a browser does.
+ *
+ * HTMLRewriter reports attribute values exactly as written in the source, so
+ * `href="java&#115;cript:..."` reaches us undecoded while the browser resolves
+ * it to a working `javascript:` URL. The scheme check must run on the decoded
+ * value, or it is trivially bypassed.
+ */
+function decodeEntities(value: string): string {
+  return value.replace(/&(#[xX][0-9a-fA-F]+|#[0-9]+|[a-zA-Z]+);?/g, (match, body: string) => {
+    if (body[0] === '#') {
+      const code =
+        body[1] === 'x' || body[1] === 'X'
+          ? Number.parseInt(body.slice(2), 16)
+          : Number.parseInt(body.slice(1), 10);
+      if (!Number.isFinite(code) || code < 0 || code > 0x10ffff) return match;
+      try {
+        return String.fromCodePoint(code);
+      } catch {
+        return match;
+      }
+    }
+    return NAMED_ENTITIES[body.toLowerCase()] ?? match;
+  });
+}
+
 /**
  * A URL value is unsafe when it has an explicit scheme that is not allowlisted
  * (`javascript:`, `data:`, `vbscript:`, ...). Whitespace and control characters
  * are stripped first because browsers ignore them when resolving the scheme.
  */
 function isUnsafeUrl(rawValue: string): boolean {
-  const value = rawValue.replace(/[\u0000-\u0020]/g, '').toLowerCase();
+  const value = decodeEntities(rawValue).replace(/[\u0000-\u0020]/g, '').toLowerCase();
   const match = /^([a-z][a-z0-9+.\-]*):/.exec(value);
   if (!match) return false; // relative URL or fragment
   return !ALLOWED_SCHEMES.has(match[1]);
