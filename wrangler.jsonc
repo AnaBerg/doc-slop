@@ -9,9 +9,7 @@
   "kv_namespaces": [
     {
       "binding": "PLANS",
-      // Replace the placeholder below with the real namespace id printed by:
-      //   npx wrangler kv namespace create PLANS
-      "id": "<KV_NAMESPACE_ID>"
+      "id": "450a408c92134f65add8e7362258a54a"
     }
   ]
 }
